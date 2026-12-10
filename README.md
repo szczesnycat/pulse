@@ -1,62 +1,52 @@
 # Pulse
 
-Запускает игру и показывает поверх неё **FPS**, температуру и загрузку процессора и видеокарты.
+Маленькая панелька с FPS и температурами поверх игры.
 
-<p>
-<img src="assets/overlay.png" alt="Оверлей Pulse" height="300">
-&nbsp;
-<img src="assets/launcher.png" alt="Окно Pulse" height="300">
-</p>
+![Pulse в RDR2](assets/rdr2.gif)
 
-**Сайт:** https://szczesnycat.github.io/pulse/
+<img src="assets/overlay_live.png" alt="Панель крупно" width="300">
 
-## Что показывает
+Сделал для себя: играю в RDR2 и хотел видеть, сколько кадров и не греется ли
+железо. MSI Afterburner + RivaTuner — это две программы и полчаса настроек,
+а мне надо было «запустил и видишь». Получилось вот это.
 
-- **FPS** и **1% low** (просадки) — через [PresentMon](https://github.com/GameTechDev/PresentMon) от Intel
-- **Процессор:** температура, загрузка, частота, мощность — через [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor)
-- **Видеокарта NVIDIA:** температура, загрузка, видеопамять, мощность и частота
-- **Память:** сколько занято всего и сколько ест сама игра
-- Время в игре
+## Что видно в панели
 
-Цвет подсказывает, всё ли в порядке: зелёный — норма, жёлтый — горячо или под завязку, красный — пора разбираться.
+FPS и 1% low (это насколько проседает в худшие моменты), температура и загрузка
+процессора и видеокарты, видеопамять, оперативка и сколько из неё съела игра.
+Зелёное — нормально, жёлтое — горячо, красное — уже плохо.
 
-## Как пользоваться
+## Как запустить
 
-1. Запусти `Pulse.exe` (попросит права администратора — без них Windows не отдаёт FPS и датчики процессора).
-2. Выбери игру — Pulse сам находит игры из Steam, Epic и Rockstar, можно добавить любой `.exe`.
-3. Нажми **Играть**. Панель появится в выбранном углу и закроется вместе с игрой.
+Качаешь zip из [Releases](../../releases), распаковываешь целиком, запускаешь `Pulse.exe`.
 
-- **Ctrl+Shift+O** — скрыть / показать панель
-- В игре ставь режим **«Оконный без рамки»**: поверх эксклюзивного полноэкранного режима Windows рисовать не даёт.
+Он попросит права админа — без них винда не даёт ни FPS, ни температуру проца.
+Выбираешь игру (Steam, Epic и Rockstar находит сам, остальное можно добавить
+руками), жмёшь «Играть». Ctrl+Shift+O прячет панель.
 
-## Требования
+## Что пока не умеет
 
-- Windows 10/11 64-бит
-- Для температуры процессора — драйвер [PawnIO](https://pawnio.eu) (ставится отдельно, подписан)
-- Температура видеокарты — пока только NVIDIA
+- В эксклюзивном полноэкранном режиме панели не видно — ставь в игре «оконный без рамки»
+- Температура видеокарты только у NVIDIA, на AMD не проверял
+- Для температуры проца нужен драйвер [PawnIO](https://pawnio.eu), ставится отдельно
+- Нет графиков и отчёта после игры — хочу добавить
 
-## Скачать
+## Собрать самому
 
-Готовая сборка — в [Releases](../../releases). Распакуй архив целиком и запусти `Pulse.exe`.
-
-## Сборка из исходников
-
-```powershell
+```
 py -3.12 -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
 .venv\Scripts\python app.py
-.venv\Scripts\pyinstaller --windowed --uac-admin --name Pulse --icon pulse.ico --add-data "lhm;lhm" --add-binary "PresentMon-2.6.1-x64.exe;." --collect-all pythonnet --collect-all clr_loader --hidden-import clr app.py
 ```
 
-## Сторонние компоненты
+Сборка в exe — команда в [build.cmd](build.cmd).
 
-| Компонент | Лицензия |
-|---|---|
-| [PresentMon](https://github.com/GameTechDev/PresentMon) (Intel), `PresentMon-2.6.1-x64.exe` | MIT — [LICENSE-PresentMon.txt](LICENSE-PresentMon.txt) |
-| [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) v0.9.6, папка `lhm/` | MPL-2.0 — [lhm/LICENSE-LibreHardwareMonitor.txt](lhm/LICENSE-LibreHardwareMonitor.txt), исходники по ссылке |
-| [Qt for Python](https://doc.qt.io/qtforpython/) | LGPL-3.0 |
-| [pythonnet](https://github.com/pythonnet/pythonnet), [psutil](https://github.com/giampaolo/psutil), [nvidia-ml-py](https://pypi.org/project/nvidia-ml-py/) | MIT / BSD |
+## Спасибо
 
----
+FPS считает [PresentMon](https://github.com/GameTechDev/PresentMon) от Intel (MIT),
+датчики проца — [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) (MPL-2.0, файлы в `lhm/`).
+Их лицензии лежат рядом.
 
-Made by The_Histi · MIT License
+Если что-то не работает — пиши в [Issues](../../issues).
+
+— The_Histi
