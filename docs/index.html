@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse — FPS и температуры поверх игры</title>
+<meta name="description" content="Бесплатная программа для Windows: запускает игру и показывает поверх неё FPS, 1% low, температуру и загрузку процессора и видеокарты.">
+<meta property="og:title" content="Pulse — FPS и температуры поверх игры">
+<meta property="og:description" content="FPS, 1% low, температуры CPU и GPU прямо в игре. Бесплатно, с открытым кодом.">
+<meta property="og:image" content="overlay.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #0d0d10; --panel: #141419; --line: #23232c; --text: #ececf1; --muted: #8b8e9a;
+    --accent: #ff7a45; --accent2: #ff9b6e; --green: #3ecf8e;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; overflow-x: hidden; }
+  a { color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; text-decoration: none; }
+  .brand img { width: 30px; height: 30px; }
+  nav .links a { color: var(--muted); text-decoration: none; margin-left: 22px; font-size: 15px; }
+  nav .links a:hover { color: var(--text); }
+
+  .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; padding: 56px 0 88px; position: relative; }
+  .hero::before { content: ""; position: absolute; width: 620px; height: 620px; right: -160px; top: -120px; z-index: -1;
+    background: radial-gradient(circle, rgba(255,122,69,.18), transparent 62%); }
+  .tag { display: inline-block; font-size: 13px; color: var(--accent2); border: 1px solid rgba(255,122,69,.35);
+    border-radius: 999px; padding: 4px 12px; margin-bottom: 22px; }
+  h1 { font-size: clamp(38px, 6vw, 62px); line-height: 1.04; letter-spacing: -1.5px; margin-bottom: 20px; }
+  h1 span { color: var(--accent); }
+  .lead { color: var(--muted); font-size: 19px; max-width: 520px; margin-bottom: 34px; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 12px; font-weight: 600;
+    text-decoration: none; transition: transform .15s, background .15s; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn.ghost { border: 1px solid var(--line); color: var(--text); }
+  .btn.ghost:hover { background: var(--panel); }
+  .note { color: #5c5f6b; font-size: 13px; margin-top: 14px; }
+
+  .shot { position: relative; justify-self: center; }
+  .shot .game { width: 100%; max-width: 420px; aspect-ratio: 16 / 10; border-radius: 18px; border: 1px solid var(--line);
+    background: linear-gradient(160deg, #3a2618 0%, #1d1612 45%, #0f0d0c 100%); position: relative; overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .shot .game::after { content: ""; position: absolute; inset: auto 0 0 0; height: 45%;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,.55)); }
+  .shot .sun { position: absolute; width: 140px; height: 140px; border-radius: 50%; right: 40px; top: 70px;
+    background: radial-gradient(circle, #ffb37a, #ff7a45 45%, transparent 70%); opacity: .55; }
+  .shot .hills { position: absolute; inset: auto -10% 0 -10%; height: 46%; background: #120e0c;
+    clip-path: polygon(0 60%, 18% 30%, 34% 52%, 52% 18%, 70% 46%, 86% 26%, 100% 50%, 100% 100%, 0 100%); }
+  .shot .ov { position: absolute; left: 14px; top: 14px; width: 46%; border-radius: 10px; z-index: 2;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+
+  section { padding: 72px 0; border-top: 1px solid #17171d; }
+  h2 { font-size: 34px; letter-spacing: -.6px; margin-bottom: 12px; }
+  .sub { color: var(--muted); margin-bottom: 40px; max-width: 620px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
+  .card .ic { font-size: 22px; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 11px;
+    background: rgba(255,122,69,.12); color: var(--accent); margin-bottom: 16px; font-weight: 700; }
+  .card h3 { font-size: 17px; margin-bottom: 6px; }
+  .card p { color: var(--muted); font-size: 15px; }
+
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .steps ol { list-style: none; padding: 0; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 26px 54px; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 36px; height: 36px; border-radius: 10px;
+    background: var(--panel); border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; color: var(--accent); }
+  .steps li b { display: block; margin-bottom: 2px; }
+  .steps li span { color: var(--muted); font-size: 15px; }
+  .steps img { width: 100%; max-width: 400px; border-radius: 16px; border: 1px solid var(--line); justify-self: center; }
+  kbd { background: var(--panel); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px;
+    font: 13px Consolas, monospace; color: var(--text); }
+
+  .tide { display: grid; grid-template-columns: .9fr 1.1fr; gap: 40px; align-items: center; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 20px; padding: 36px; }
+  .tide img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  .tide .btn { margin-top: 18px; }
+  .tide h2 span { color: #6c8cff; }
+
+  footer { padding: 40px 0 56px; color: #5c5f6b; font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .hero, .steps, .tide { grid-template-columns: 1fr; }
+    .hero { padding-top: 24px; gap: 40px; }
+    .grid { grid-template-columns: 1fr; }
+    nav .links a:not(:last-child) { display: none; }
+    .tide { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#"><img src="icon.png" alt="">Pulse</a>
+    <div class="links">
+      <a href="#features">Возможности</a>
+      <a href="#how">Как работает</a>
+      <a href="https://github.com/szczesnycat/pulse">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <div class="tag">Бесплатно · открытый код · Windows</div>
+      <h1>Всё о железе — <span>прямо в игре</span></h1>
+      <p class="lead">Pulse запускает игру и показывает поверх неё FPS, просадки, температуру и загрузку процессора и видеокарты. Без лишних настроек и рекламы.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/szczesnycat/pulse/releases/latest">↓ Скачать для Windows</a>
+        <a class="btn ghost" href="https://github.com/szczesnycat/pulse">Исходный код</a>
+      </div>
+      <p class="note">Windows 10/11 · 64-бит · ~40 МБ</p>
+    </div>
+    <div class="shot">
+      <div class="game"><div class="sun"></div><div class="hills"></div>
+        <img class="ov" src="overlay.png" alt="Оверлей Pulse: FPS 89, GPU 60°C, CPU 54°C">
+      </div>
+    </div>
+  </header>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Что показывает</h2>
+    <p class="sub">Самое важное в маленькой полупрозрачной панели. Цвет сразу подскажет, если что-то перегрелось или упёрлось в потолок.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">60</div><h3>FPS и 1% low</h3><p>Кадры в секунду и просадки за последние 10 секунд — видно, где игра подлагивает.</p></div>
+      <div class="card"><div class="ic">°C</div><h3>Температуры</h3><p>Процессор и видеокарта. Зелёный — норма, жёлтый — горячо, красный — пора разбираться.</p></div>
+      <div class="card"><div class="ic">%</div><h3>Загрузка</h3><p>CPU и GPU, частоты, мощность в ваттах — сразу ясно, что тормозит игру.</p></div>
+      <div class="card"><div class="ic">ГБ</div><h3>Память</h3><p>Видеопамять, оперативка и сколько из неё съела сама игра.</p></div>
+      <div class="card"><div class="ic">▶</div><h3>Все игры в одном месте</h3><p>Сам находит игры из Steam, Epic и Rockstar. Любой другой .exe — в один клик.</p></div>
+      <div class="card"><div class="ic">⌨</div><h3>Не мешает</h3><p>Клики проходят сквозь панель, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd> прячет её. Закрылась игра — закрылся и оверлей.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap steps">
+    <div>
+      <h2>Как работает</h2>
+      <p class="sub">Три шага — и данные уже в углу экрана.</p>
+      <ol>
+        <li><b>Запусти Pulse</b><span>Он попросит права администратора — без них Windows не отдаёт FPS и датчики процессора.</span></li>
+        <li><b>Выбери игру</b><span>Найди её поиском и выбери угол экрана для панели.</span></li>
+        <li><b>Нажми «Играть»</b><span>В самой игре включи режим «Оконный без рамки» — поверх эксклюзивного полноэкранного Windows рисовать не даёт.</span></li>
+      </ol>
+    </div>
+    <img src="launcher.png" alt="Окно Pulse со списком игр и датчиками">
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="tide">
+      <img src="tide.png" alt="Торрент-клиент Tide">
+      <div>
+        <h2>А ещё есть <span>Tide</span></h2>
+        <p class="sub" style="margin-bottom:0">Минималистичный торрент-клиент от того же автора: magnet-ссылки, выбор файлов, создание своих раздач и быстрый старт даже там, где провайдер режет UDP-трекеры.</p>
+        <a class="btn ghost" href="https://github.com/szczesnycat/tide">Tide на GitHub →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>
+    <span>Made by The_Histi · MIT License</span>
+    <span>FPS — <a href="https://github.com/GameTechDev/PresentMon">PresentMon</a>, датчики — <a href="https://github.com/LibreHardwareMonitor/LibreHardwareMonitor">LibreHardwareMonitor</a></span>
+  </footer>
+</div>
+</body>
+</html>
