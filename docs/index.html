@@ -15,7 +15,7 @@
     --accent: #ff7a45; --accent2: #ff9b6e; --green: #3ecf8e;
   }
   * { box-sizing: border-box; margin: 0; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body { background: var(--bg); color: var(--text); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; overflow-x: hidden; }
   a { color: inherit; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
@@ -43,7 +43,7 @@
   .btn.ghost:hover { background: var(--panel); }
   .note { color: #5c5f6b; font-size: 13px; margin-top: 14px; }
 
-  .shot { position: relative; justify-self: center; }
+  .shot { position: relative; width: 100%; display: flex; justify-content: center; }
   .shot .game { width: 100%; max-width: 420px; aspect-ratio: 16 / 10; border-radius: 18px; border: 1px solid var(--line);
     background: linear-gradient(160deg, #3a2618 0%, #1d1612 45%, #0f0d0c 100%); position: relative; overflow: hidden;
     box-shadow: 0 30px 80px rgba(0,0,0,.5); }
